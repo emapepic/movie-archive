@@ -26,7 +26,7 @@ export default function Nav() {
           href={href}
           onClick={close}
           aria-current={isActive ? 'page' : undefined}
-          className={`flex min-h-10.5 items-center gap-2.5 rounded-lg px-3 text-[0.95rem] font-medium transition-colors hover:bg-raised hover:text-ink ${isActive ? 'text-ink' : 'text-muted'}`}
+          className={`flex min-h-10.5 items-center gap-2.5 rounded-lg px-3 text-sm font-medium transition-colors hover:bg-raised hover:text-ink ${isActive ? 'text-ink' : 'text-muted'}`}
         >
           <Icon className={`size-4.5 ${isActive ? 'text-accent-text' : ''}`} />
           {label}

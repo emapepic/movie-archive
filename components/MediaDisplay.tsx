@@ -74,9 +74,9 @@ export default async function MediaDisplay({ type, status, limit, orderBy, showS
                                 />
                                 {showStatus && <StatusChip status={item.status} className="absolute top-2 left-2" />}
                             </div>
-                            <div className="flex flex-col gap-1.5">
-                                <h2 className="text-lg transition-colors group-hover:text-accent-text">{item.mediaTitle}</h2>
-                                <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted">
+                            <div className="flex flex-col gap-1">
+                                <h2 title={item.mediaTitle} className="line-clamp-2 text-[0.95rem] leading-snug text-wrap transition-colors group-hover:text-accent-text">{item.mediaTitle}</h2>
+                                <p className="flex flex-wrap items-center gap-x-3 text-[0.8125rem] text-muted">
                                     {showMediaType && (
                                         <span className="flex items-center gap-1.5">
                                             {isMovie ? <FilmIcon className="size-3.5" /> : <TvIcon className="size-3.5" />}

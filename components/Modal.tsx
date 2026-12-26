@@ -22,8 +22,8 @@ export default function Modal({title, onClose, children}: {title: string, onClos
                 className="panel m-auto w-full max-w-md p-5 shadow-2xl sm:p-6"
                 onClick={(e) => e.stopPropagation()}
             >
-                <div className="mb-5 flex items-center justify-between gap-4">
-                    <h2 className="text-2xl">{title}</h2>
+                <div className="mb-4 flex items-center justify-between gap-4">
+                    <h2 className="text-lg">{title}</h2>
                     <button type="button" onClick={onClose} aria-label="Close" className="icon-btn -mr-2 text-muted hover:text-ink">
                         <CloseIcon />
                     </button>

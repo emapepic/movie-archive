@@ -7,7 +7,7 @@ import Link from "next/link";
 import toast from 'react-hot-toast';
 import { EditIcon, LogoutIcon, UserIcon } from "./Icons";
 
-const itemClass = "flex min-h-10.5 w-full items-center gap-2.5 rounded-lg px-3 text-[0.95rem] font-medium text-muted transition-colors hover:bg-raised hover:text-ink";
+const itemClass = "flex min-h-10.5 w-full items-center gap-2.5 rounded-lg px-3 text-sm font-medium text-muted transition-colors hover:bg-raised hover:text-ink";
 
 export function AccountLinks({onNavigate}: {onNavigate: () => void}) {
     const supabase = createClient();

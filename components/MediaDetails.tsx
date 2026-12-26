@@ -42,15 +42,15 @@ export default function MediaDetails(
           Back to archive
         </Link>
 
-        <div className="grid items-start gap-8 md:grid-cols-[280px_1fr] md:gap-12">
+        <div className="grid grid-cols-[112px_1fr] items-start gap-x-4 gap-y-6 md:grid-cols-[240px_1fr] md:grid-rows-[auto_1fr] md:gap-x-10 md:gap-y-5">
           <Poster
             path={posterPath}
             title={title}
-            sizes="(min-width: 768px) 280px, 220px"
-            className="w-55 rounded-xl ring-1 ring-line md:w-full"
+            sizes="(min-width: 768px) 240px, 112px"
+            className="w-full rounded-xl ring-1 ring-line md:row-span-2"
           />
 
-          <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-3">
             <div className='flex flex-wrap gap-2'>
               <span className='chip'>
                 {mediaType === 'movie' ? <FilmIcon className='size-3.5' /> : <TvIcon className='size-3.5' />}
@@ -59,36 +59,40 @@ export default function MediaDetails(
               <StatusChip status={status} />
             </div>
 
-            <h1 className='text-4xl md:text-5xl'>{title}</h1>
+            <h1 className='text-xl md:text-3xl'>{title}</h1>
 
-            <div className='flex items-center gap-5 text-muted'>
+            <div className='flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted'>
               <span>{getYear(date)}</span>
               <span className='flex items-center gap-1.5'>
                 <StarIcon filled className='size-4 text-accent-text' />
                 {`${voteAverage.toFixed(1)} / 10`}
               </span>
             </div>
+          </div>
 
+          <div className="col-span-2 flex flex-col gap-5 md:col-span-1">
             {overview && <p className='max-w-[65ch] leading-relaxed'>{overview}</p>}
 
-            <div className='flex flex-wrap gap-3'>
-              {status === 'watchlist' && (
-                <ChangeStatusButton id={id} />
-              )}
-              <button onClick={() => setIsEditing(true)} className="btn btn-secondary">
-                <EditIcon className='size-4' />
-                Edit
-              </button>
-              <button onClick={() => setIsModalOpen(true)} className="btn btn-danger">
-                <DeleteIcon className='size-4' />
-                Delete
-              </button>
-            </div>
+            {!isEditing && (
+              <div className='flex flex-wrap gap-2'>
+                {status === 'watchlist' && (
+                  <ChangeStatusButton id={id} className="btn-primary w-full sm:w-auto" />
+                )}
+                <button onClick={() => setIsEditing(true)} className="btn btn-secondary px-3">
+                  <EditIcon className='size-4' />
+                  Edit
+                </button>
+                <button onClick={() => setIsModalOpen(true)} className="btn btn-danger px-3">
+                  <DeleteIcon className='size-4' />
+                  Delete
+                </button>
+              </div>
+            )}
             <DeleteModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} id={id} title={title} />
 
             {isEditing ? (
               <div className='panel flex max-w-[65ch] flex-col gap-4 p-5'>
-                <h2 className='text-2xl'>Your opinion</h2>
+                <h2 className='text-lg'>Your opinion</h2>
                 <textarea 
                   value={opinion}
                   onChange={(e) => setOpinion(e.target.value)}
@@ -109,7 +113,7 @@ export default function MediaDetails(
             ) : 
               (opinion || rating > 0) && (
                 <div className='panel flex max-w-[65ch] flex-col gap-3 p-5'>
-                  <h2 className='text-2xl'>Your opinion</h2>
+                  <h2 className='text-lg'>Your opinion</h2>
                   {rating > 0 && <StarDisplay rating={rating} className='size-5' />}
                   {opinion && <p className='leading-relaxed whitespace-pre-line'>{opinion}</p>}
                 </div>

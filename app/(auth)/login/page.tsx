@@ -34,7 +34,7 @@ export default function LoginPage() {
 
     return (
         <>
-            <h1 className="mb-6 text-3xl">Login</h1>
+            <h1 className="mb-6 text-2xl">Login</h1>
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                 <div>
                     <label htmlFor="email" className="label">Email</label>
