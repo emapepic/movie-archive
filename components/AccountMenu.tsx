@@ -30,6 +30,7 @@ export function AccountLinks({onNavigate}: {onNavigate: () => void}) {
                 <UserIcon className="size-4.5" />
                 Profile
             </Link>
+            <div className="my-1.5 hidden border-t border-line md:block" />
             <button type="button" onClick={handleLogout} className={itemClass}>
                 <LogoutIcon className="size-4.5" />
                 Logout
@@ -41,6 +42,7 @@ export function AccountLinks({onNavigate}: {onNavigate: () => void}) {
 export default function AccountMenu() {
     const [isOpen, setIsOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
+    const buttonRef = useRef<HTMLButtonElement>(null);
 
     useEffect(() => {
         function handleClickOutside(event: MouseEvent) {
@@ -53,20 +55,36 @@ export default function AccountMenu() {
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
 
+    // Esc zatvara meni i vraca fokus na dugme
+    useEffect(() => {
+        if (!isOpen) return;
+
+        function handleKeyDown(event: KeyboardEvent) {
+            if (event.key === 'Escape') {
+                setIsOpen(false);
+                buttonRef.current?.focus();
+            }
+        }
+
+        document.addEventListener("keydown", handleKeyDown);
+        return () => document.removeEventListener("keydown", handleKeyDown);
+    }, [isOpen]);
+
     return (
         <div ref={menuRef} className="relative">
             <button
+                ref={buttonRef}
                 type="button"
                 aria-label="Account"
                 aria-expanded={isOpen}
                 onClick={() => setIsOpen(prev => !prev)}
-                className="icon-btn border border-line bg-surface"
+                className={`icon-btn border border-line ${isOpen ? 'bg-raised outline-none' : 'bg-surface focus-visible:outline-1 focus-visible:outline-offset-0'}`}
             >
                 <UserIcon />
             </button>
 
             {isOpen && (
-                <div className="panel absolute right-0 mt-2 w-40 p-1.5 shadow-2xl">
+                <div className="panel absolute right-0 mt-4 w-40 rounded-[10px] p-1.5 shadow-2xl">
                     <AccountLinks onNavigate={() => setIsOpen(false)} />
                 </div>
             )}
