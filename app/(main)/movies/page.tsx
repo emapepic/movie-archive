@@ -8,8 +8,8 @@ export default async function Movies({searchParams}: {searchParams: Promise<{sta
 
     return (
         <>
-            <div className="flex flex-row justify-between p-6">
-                <h2>Movies</h2>
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <h1 className="page-title">Movies</h1>
                 <MediaPageClient label="Add Movie" type="movie" />
             </div>
             <FilterMedia showStatusFilter={true} />

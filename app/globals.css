@@ -1,72 +1,227 @@
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
 @import "tailwindcss";
 
-:root {
-  --color-background: radial-gradient(ellipse at top, #5719198c, transparent 60%), linear-gradient(180deg, hsl(0 0% 9%), hsl(0 0% 6%));
-  --color-text1: #d3d2d2;
-  --color-text2: #a69e96;
-  --color-primary-red: #962c2c;
-  --shadow-elegant: 0 20px 50px -20px hsl(0 70% 10% / .7);
-  --font-fraunces: 'Fraunces', 'Times New Roman';
-  --font-inter: 'Inter', 'Arial';
+/* boje i fontovi, svaka boja postaje Tailwind klasa (npr. bg-surface, text-muted) */
+@theme {
+  --color-night: #0c0a0a;
+  --color-surface: #161313;
+  --color-raised: #211c1c;
+  --color-line: #342c2c;
+  --color-ink: #f1ecea;
+  --color-muted: #aba19e;
+  --color-accent: #b3262b;
+  --color-accent-hover: #961d22;
+  --color-accent-text: #f26a6a;
+  --color-accent-soft: #35171a;
+
+  --font-display: 'Fraunces', 'Times New Roman', serif;
+  --font-body: 'Inter', Arial, sans-serif;
 }
 
-/* @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--color-night);
   }
-} */
 
-.scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
+  body {
+    min-height: 100vh;
+    background: radial-gradient(ellipse 80% 420px at top, #4a14178c, transparent) no-repeat;
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent-text);
+    outline-offset: 2px;
+  }
 }
 
-.scrollbar-hide::-webkit-scrollbar {
-    display: none;
+@layer components {
+  .page-title {
+    font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+  }
+
+  .panel {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 42px;
+    padding: 0.4rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 0.15s, color 0.15s;
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+  }
+
+  .btn-primary {
+    background-color: var(--color-accent);
+    color: white;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--color-accent-hover);
+  }
+
+  .btn-secondary {
+    background-color: var(--color-raised);
+    border-color: var(--color-line);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background-color: var(--color-line);
+  }
+
+  .btn-danger {
+    color: var(--color-accent-text);
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background-color: var(--color-accent-soft);
+  }
+
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    transition: background-color 0.15s;
+  }
+
+  .icon-btn:hover {
+    background-color: var(--color-raised);
+  }
+
+  .field {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.55rem 0.75rem;
+    background-color: var(--color-night);
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
+  }
+
+  .field::placeholder {
+    color: var(--color-muted);
+  }
+
+  .field:focus {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -1px;
+  }
+
+  .field:disabled {
+    background-color: transparent;
+    color: var(--color-muted);
+  }
+
+  .label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    background-color: var(--color-raised);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  /* grupa dugmadi od kojih je jedno izabrano (filteri, status, tip) */
+  .segmented {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    gap: 4px;
+    padding: 4px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 10px;
+  }
+
+  .segmented button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 36px;
+    padding: 0.25rem 0.85rem;
+    border-radius: 7px;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: background-color 0.15s, color 0.15s;
+  }
+
+  .segmented button:hover {
+    color: var(--color-ink);
+  }
+
+  .segmented button[aria-pressed='true'] {
+    background-color: var(--color-accent);
+    color: white;
+  }
+
+  .media-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .media-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: 1.25rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .media-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
 }
 
-body {
-  min-height: 100vh;
-  background: var(--color-background);
-  color: var(--color-text1);
-  font-family: var(--font-inter);
-  font-size: 16px;
-}
-
-h1 {
-  font-family: var(--font-fraunces);
-  font-size: 24px;
-  font-weight: 600;
-}
-
-h2 {
-  font-family: var(--font-fraunces);
-  font-size: 32px;
-  font-weight: 600;
-}
-
-h3 {
-  font-family: var(--font-fraunces);
-}
-
-button {
-  cursor: pointer;
-}
-
-dialog {
-  padding: 0;
-}
-
-.card-bg {
-  background: linear-gradient(160deg, hsl(0 0% 11%) 0%, hsl(0 0% 8%) 100%);;
-}
-
-.card-bg:hover h3 {
-  color: var(--color-primary-red);
-}
-
-.card-bg:hover {
-  box-shadow: 0 0 40px hsl(0 55% 38% / .25);
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }

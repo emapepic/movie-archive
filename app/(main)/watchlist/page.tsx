@@ -8,8 +8,8 @@ export default async function Watchlist({searchParams}: {searchParams: Promise<{
     
     return (
         <>
-            <div className="flex flex-row justify-between p-6">
-                <h2>Watchlist</h2>
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <h1 className="page-title">Watchlist</h1>
                 <MediaPageClient label="Add Entry" type="movie" hideStatus={true} allowBothTypes={true} />
             </div>
             <FilterMedia showTypeFilter={true} />

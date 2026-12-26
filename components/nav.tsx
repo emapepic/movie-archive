@@ -1,65 +1,72 @@
 'use client'
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
-import AccountMenu from "./AccountMenu";
-import menuIcon from '@/public/images/menu-icon.svg';
-import closeIcon from '@/public/images/x.svg';
+import AccountMenu, { AccountLinks } from "./AccountMenu";
+import { BookmarkIcon, CloseIcon, FilmIcon, MenuIcon, TvIcon } from "./Icons";
+
+const links = [
+  { href: '/movies', label: 'Movies', Icon: FilmIcon },
+  { href: '/series', label: 'Series', Icon: TvIcon },
+  { href: '/watchlist', label: 'Watchlist', Icon: BookmarkIcon },
+];
 
 export default function Nav() {
   const [isOpen, setIsOpen] = useState(false);
+  const pathname = usePathname();
   const close = () => setIsOpen(false);
+
+  const navLinks = links.map(({ href, label, Icon }) => {
+    const isActive = pathname.startsWith(href);
+
+    return (
+      <li key={href}>
+        <Link
+          href={href}
+          onClick={close}
+          aria-current={isActive ? 'page' : undefined}
+          className={`flex min-h-10.5 items-center gap-2.5 rounded-lg px-3 text-[0.95rem] font-medium transition-colors hover:bg-raised hover:text-ink ${isActive ? 'text-ink' : 'text-muted'}`}
+        >
+          <Icon className={`size-4.5 ${isActive ? 'text-accent-text' : ''}`} />
+          {label}
+        </Link>
+      </li>
+    );
+  });
 
   return (
     <>
-      <nav className='hidden md:flex flex-row items-center gap-4 font-semibold cursor-pointer'>
-        <ul className='flex flex-row list-none gap-4'>
-          <li className="flex items-center">
-            <Link href="/movies">Movies</Link>
-          </li>
-          <li className="flex items-center">
-            <Link href="/series">Series</Link>
-          </li>
-          <li className="flex items-center">
-            <Link href="/watchlist">Watchlist</Link>
-          </li>
-          <AccountMenu />
-        </ul>
+      <nav className='hidden items-center gap-3 md:flex'>
+        <ul className='flex gap-1'>{navLinks}</ul>
+        <AccountMenu />
       </nav>
 
-      <button className="md:hidden" onClick={() => setIsOpen((prev) => !prev)}>
-        <Image src={menuIcon} alt='menu' width={30} height={30} />
+      <button type="button" className="icon-btn -mr-2 md:hidden" aria-label="Open menu" aria-expanded={isOpen} onClick={() => setIsOpen(true)}>
+        <MenuIcon className="size-6" />
       </button>
 
       <div
-        className={`fixed inset-0 bg-black/60 z-40 md:hidden transition-opacity duration-300 ${
-        isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        className={`fixed inset-0 z-40 bg-black/70 transition-opacity duration-300 md:hidden ${
+        isOpen ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
         onClick={close}
       />
 
       <div
-        className={`fixed top-0 right-0 h-full w-1/2 bg-[#101010] z-40 md:hidden flex flex-col pt-18 px-5 gap-2
-        transition-transform duration-300 ease-in-out
+        inert={!isOpen}
+        className={`fixed top-0 right-0 z-40 flex h-full w-64 flex-col border-l border-line bg-surface px-3 pt-3
+        transition-transform duration-300 ease-in-out md:hidden
         ${isOpen ? "translate-x-0" : "translate-x-full"}`}
       >
-        <span className="fixed top-5 right-2" onClick={close}>
-          <Image src={closeIcon} alt='close' width={25} height={25} />
-        </span>
-        <nav className='flex flex-col gap-4 font-semibold'>
-          <ul className='flex flex-col items-end list-none gap-4'>
-            <li className="flex items-center">
-              <Link href="/movies" onClick={close}>Movies</Link>
-            </li>
-            <li className="flex items-center">
-              <Link href="/series" onClick={close}>Series</Link>
-            </li>
-            <li className="flex items-center">
-              <Link href="/watchlist" onClick={close}>Watchlist</Link>
-            </li>
-            <AccountMenu />
-          </ul>
+        <button type="button" className="icon-btn mb-2 self-end" aria-label="Close menu" onClick={close}>
+          <CloseIcon className="size-6" />
+        </button>
+        <nav>
+          <ul className='flex flex-col gap-1'>{navLinks}</ul>
+          <div className="mt-3 border-t border-line pt-3">
+            <AccountLinks onNavigate={close} />
+          </div>
         </nav>
       </div>
     </>

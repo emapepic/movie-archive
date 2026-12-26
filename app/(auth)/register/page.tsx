@@ -33,34 +33,41 @@ export default function RegisterPage() {
     }
 
     return (
-        <div className="flex flex-col items-center justify-center gap-4 w-full p-4 bg-[#121212] border border-[#333] rounded-xl">
-            <h1 className="self-start">Register</h1>
-            <form onSubmit={handleSubmit} className="flex flex-col items-center justify-center gap-2">
-                <input
-                    type="email"
-                    placeholder="Email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="border border-[#333] p-1.5 rounded-sm outline-none focus:ring-1 focus:ring-[#962c2c]"
-                    required
-                />
-                <input
-                    type="password"
-                    placeholder="Password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="border border-[#333] p-1.5 rounded-sm outline-none focus:ring-1 focus:ring-[#962c2c]"
-                    required
-                />
-                <button type="submit" disabled={loading} className="w-fit mt-2 py-1 px-4 bg-[#962c2c] rounded-lg hover:bg-[#7a2424]">
-                    Register
+        <>
+            <h1 className="mb-6 text-3xl">Register</h1>
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                <div>
+                    <label htmlFor="email" className="label">Email</label>
+                    <input
+                        id="email"
+                        type="email"
+                        autoComplete="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="field"
+                        required
+                    />
+                </div>
+                <div>
+                    <label htmlFor="password" className="label">Password</label>
+                    <input
+                        id="password"
+                        type="password"
+                        autoComplete="new-password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="field"
+                        required
+                    />
+                </div>
+                <button type="submit" disabled={loading} className="btn btn-primary mt-2 w-full">
+                    {loading ? 'Registering...' : 'Register'}
                 </button>
             </form>
-            {loading && <p>Registering...</p>}
-            <div className="flex flex-row gap-2">
-                <p>Already have an account?</p>
-                <Link href="/login" className="text-[#9b513b]">Login</Link>
-            </div>
-        </div>
+            <p className="mt-6 text-center text-sm text-muted">
+                Already have an account?{' '}
+                <Link href="/login" className="font-semibold text-accent-text hover:underline">Login</Link>
+            </p>
+        </>
     );
 }

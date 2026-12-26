@@ -3,17 +3,44 @@
 import { useState, useRef, useEffect } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 import Link from "next/link";
 import toast from 'react-hot-toast';
-import accountIcon from "@/public/images/account-icon.svg";
+import { EditIcon, LogoutIcon, UserIcon } from "./Icons";
+
+const itemClass = "flex min-h-10.5 w-full items-center gap-2.5 rounded-lg px-3 text-[0.95rem] font-medium text-muted transition-colors hover:bg-raised hover:text-ink";
+
+export function AccountLinks({onNavigate}: {onNavigate: () => void}) {
+    const supabase = createClient();
+    const router = useRouter();
+
+    const handleLogout = async () => {
+      const { error } = await supabase.auth.signOut();
+
+      if (error) {
+        toast.error('Error: ' + error.message);
+      } else {
+        router.refresh();
+        router.push("/login");
+      }
+    };
+
+    return (
+        <>
+            <Link href='/profile' className={itemClass} onClick={onNavigate}>
+                <EditIcon className="size-4.5" />
+                Edit profile
+            </Link>
+            <button type="button" onClick={handleLogout} className={itemClass}>
+                <LogoutIcon className="size-4.5" />
+                Logout
+            </button>
+        </>
+    );
+}
 
 export default function AccountMenu() {
     const [isOpen, setIsOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
-
-    const supabase = createClient();
-    const router = useRouter();
 
     useEffect(() => {
         function handleClickOutside(event: MouseEvent) {
@@ -26,36 +53,21 @@ export default function AccountMenu() {
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
 
-    const handleLogout = async () => {
-      const { error } = await supabase.auth.signOut();
-
-      if (error) {
-        toast.error('Error' + error.message);
-      } else {
-        router.refresh();
-        router.push("/login");
-      }
-    };
-
     return (
         <div ref={menuRef} className="relative">
-            <Image src={accountIcon} alt="account" width={30} height={30} className="hidden md:block cursor:pointer" onClick={() => setIsOpen(prev => !prev)} />
-            
-            <div className="md:hidden flex flex-col items-end gap-5">
-                <Link href='/profile' className="flex flex-row gap-2" onClick={() => setIsOpen(false)}>
-                    <img src='/images/pen-icon.svg' alt="pen" width={15} height={15} />
-                    Edit profile
-                </Link>
-                <button onClick={handleLogout}>➜] Logout</button>
-            </div>
+            <button
+                type="button"
+                aria-label="Account"
+                aria-expanded={isOpen}
+                onClick={() => setIsOpen(prev => !prev)}
+                className="icon-btn border border-line bg-surface"
+            >
+                <UserIcon />
+            </button>
 
             {isOpen && (
-                <div className="hidden absolute right-0 mt-2 w-40 md:flex flex-col items-start gap-5 p-5 bg-[#1c1c1c] border border-text1 rounded-lg">
-                    <Link href='/profile' className="flex flex-row gap-2" onClick={() => setIsOpen(false)}>
-                        <img src='/images/pen-icon.svg' alt="pen" width={15} height={15} />
-                        Edit profile
-                    </Link>
-                    <button onClick={handleLogout}>➜] Logout</button>
+                <div className="panel absolute right-0 mt-2 w-48 p-1.5 shadow-2xl">
+                    <AccountLinks onNavigate={() => setIsOpen(false)} />
                 </div>
             )}
         </div>

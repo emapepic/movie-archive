@@ -2,16 +2,18 @@
 
 import { updateMediaStatus } from "@/lib/actions";
 import toast from 'react-hot-toast';
+import { CheckIcon } from "./Icons";
 
-export default function ChangeStatusButton({id}: {id: number}) {
+export default function ChangeStatusButton({id, className = "btn-primary"}: {id: number, className?: string}) {
 
     return (
         <button 
-            className="w-fit px-3 py-2 text-md bg-(--color-primary-red) font-semibold rounded-xl" 
+            className={`btn ${className}`}
             onClick={async () => {
                 await updateMediaStatus(id);
                 toast.success('Successfully moved!');
             }}>
+            <CheckIcon className="size-4" />
             Move to watched
         </button>
     );

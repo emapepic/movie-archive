@@ -3,9 +3,7 @@ import MediaDisplay from "@/components/MediaDisplay";
 export default function Homepage() {
     return (
         <>
-            <div className="flex flex-row justify-between p-6">
-                <h2>Recently added</h2>
-            </div>
+            <h1 className="page-title mb-6">Recently added</h1>
             <MediaDisplay orderBy="created_at" limit={5} showMediaType={true} showStatus={true} />
         </>
     );

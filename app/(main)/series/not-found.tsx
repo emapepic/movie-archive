@@ -1,10 +1,5 @@
-import Link from 'next/link'
+import PageMessage from '@/components/PageMessage'
 
 export default function NotFound() {
-    return (
-        <>
-            <h2>Series not found</h2>
-            <Link href='/series'>Back to series page</Link>
-        </>
-    )
+    return <PageMessage title="Series not found" href="/series" linkLabel="Back to series page" />
 }

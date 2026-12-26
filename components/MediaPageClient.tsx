@@ -1,6 +1,7 @@
 'use client';
 import { useState } from "react";
 import AddMediaModal from "./AddMediaModal";
+import { PlusIcon } from "./Icons";
 
 export default function MediaPageClient({
     label, type, hideStatus = false, allowBothTypes = false
@@ -12,9 +13,10 @@ export default function MediaPageClient({
         <>
             <button 
                 onClick={() => setIsModalOpen(true)}
-                className="h-fit px-3 py-2 bg-[#1c1c1c] md:text-[16px] border border-[#333] rounded-lg hover:bg-[#9b513b]"
+                className="btn btn-primary"
             >
-                + {label}
+                <PlusIcon className="size-4" />
+                {label}
             </button>
             <AddMediaModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} type={type} hideStatus={hideStatus} allowBothTypes={allowBothTypes} />
         </>

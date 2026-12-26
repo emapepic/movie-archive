@@ -1,16 +1,17 @@
-import Image from 'next/image';
 import Nav from './nav';
 import Link from 'next/link';
-import icon from '@/public/images/movie-icon.png'
+import { ClapperIcon } from './Icons';
 
 export default function Header() {
     return (
-        <header className='flex flex-row items-center justify-between p-4 bg-[#121212cc]'>
-            <Link href="/" className='flex flex-row items-end gap-3'>
-                <Image src={icon} alt="logo" width={45} height={45} />
-                <h1>My movie archive</h1>
-            </Link>         
-            <Nav />
+        <header className='sticky top-0 z-30 border-b border-line bg-night'>
+            <div className='mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 md:px-6'>
+                <Link href="/" className='flex items-center gap-2.5 font-display text-xl font-semibold'>
+                    <ClapperIcon className='size-8 text-accent-text' />
+                    My movie archive
+                </Link>
+                <Nav />
+            </div>
         </header>
     );
 }

@@ -4,33 +4,22 @@ import { Movie, TV } from "@/types/tmdb";
 import { searchMovies, searchTV } from "@/lib/tmdb";
 import { addMediaToDatabase } from "@/lib/actions";
 import { createClient } from "@/utils/supabase/client";
-import Image from 'next/image';
 import StarRating from "./StarRating";
+import Modal from "./Modal";
+import Poster from "./Poster";
+import { BookmarkIcon, CheckIcon, FilmIcon, PlusIcon, SearchIcon, TvIcon } from "./Icons";
+import { getYear } from "@/lib/format";
 import toast from 'react-hot-toast';
 
 function MediaOption({item}: {item: Movie | TV}) {
     const itemName = ("title" in item) ? item.title : item.name;
     const itemDate = ("release_date" in item) ? item.release_date : item.first_air_date;
     return (
-      <div className="flex items-center gap-3">
-        {item.poster_path ? (
-          <Image
-            src={`https://image.tmdb.org/t/p/w92${item.poster_path}`}
-            alt={itemName}
-            width={32}
-            height={48}
-            className="rounded object-cover"
-          />
-        ) : (
-          <div className="w-8 h-12 bg-gray-200 rounded" />
-        )}
-        <div>
-          <p className="text-sm font-medium">{itemName}</p>
-          <p className="text-xs">
-            {itemDate
-              ? new Date(itemDate).getFullYear()
-              : "N/A"}
-          </p>
+      <div className="flex min-w-0 items-center gap-3 text-left">
+        <Poster path={item.poster_path} title="" sizes="40px" small className="w-10 shrink-0 rounded" />
+        <div className="min-w-0">
+          <p className="text-sm font-semibold">{itemName}</p>
+          <p className="text-sm text-muted">{getYear(itemDate)}</p>
         </div>
       </div>
     );
@@ -137,56 +126,60 @@ export default function AddMediaModal({
 
     if (!isOpen) return null;
 
-    return (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={onClose}>
-            <div className="flex flex-col gap-2 w-[90vw] max-w-md p-6 bg-[#121212] border border-[#333] rounded-xl shadow-xl text-(--color-text1) md:w-full" onClick={(e) => e.stopPropagation()}>
-                <div className="flex justify-between items-center mb-4">
-                    <h2 className="text-md! font-semibold">Add {allowBothTypes ? 'Media' : type === 'movie' ? 'Movie' : 'Series'}</h2>
-                    <button onClick={onClose} className="hover:text-[#962c2c]">✕</button>
-                </div>
+    const typeLabel = allowBothTypes ? 'Media' : type === 'movie' ? 'Movie' : 'Series';
 
+    // izabrani film ne smije ostati izabran kad se predje na serije i obrnuto
+    const changeType = (newType: 'movie' | 'tv') => {
+        if (newType === activeType) return;
+        setActiveType(newType);
+        setSelectedMedia(null);
+    }
+
+    return (
+        <Modal title={`Add ${typeLabel}`} onClose={onClose}>
+            <div className="flex flex-col gap-4">
                 {allowBothTypes && (
-                    <div className="flex gap-2 mb-2">
-                        <button
-                            onClick={() => setActiveType('movie')}
-                            className={`px-3 py-1 rounded-lg border border-[#333] ${activeType === 'movie' ? 'bg-[#962c2c] text-white' : ''}`}
-                        >
+                    <div className="segmented" role="group" aria-label="Type">
+                        <button type="button" aria-pressed={activeType === 'movie'} onClick={() => changeType('movie')}>
+                            <FilmIcon className="size-4" />
                             Movie
                         </button>
-                        <button
-                            onClick={() => setActiveType('tv')}
-                            className={`px-3 py-1 rounded-lg border border-[#333] ${activeType === 'tv' ? 'bg-[#962c2c] text-white' : ''}`}
-                        >
+                        <button type="button" aria-pressed={activeType === 'tv'} onClick={() => changeType('tv')}>
+                            <TvIcon className="size-4" />
                             Series
                         </button>
                     </div>
                 )}
 
                 <div className="relative" ref={dropdownRef}>
+                    <SearchIcon className="pointer-events-none absolute top-3 left-3 size-5 text-muted" />
                     <input
                         type="text"
-                        placeholder={`Search for a ${allowBothTypes ? 'media' : type === 'movie' ? 'movie' : 'series'}...`}
+                        aria-label="Search"
+                        placeholder={`Search for a ${activeType === 'movie' ? 'movie' : 'series'}...`}
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full mb-2 border border-[#333] rounded-lg px-3 py-2 outline-none focus:ring-1 focus:ring-[#962c2c]"
+                        className="field pl-10"
                         autoFocus
                     />
 
                     {isDropdownOpen && (
-                        <ul className="absolute top-full left-0 right-0 mt-1 bg-[#121212] border rounded-lg shadow-lg max-h-72 overflow-y-auto z-10 scrollbar-hide">
+                        <ul className="absolute top-full right-0 left-0 z-10 mt-1 max-h-72 overflow-y-auto rounded-lg border border-line bg-raised p-1 shadow-2xl">
                             {isLoading && (
-                                <li className="px-3 py-2 text-sm">Searching...</li>
+                                <li className="px-3 py-2 text-sm text-muted">Searching...</li>
                             )}
                             {!isLoading && searchResult.length === 0 && (
-                                <li className="px-3 py-2 text-sm">No results found.</li>
+                                <li className="px-3 py-2 text-sm text-muted">No results found.</li>
                             )}
                             {!isLoading && searchResult.map((item) => (
-                                <li
-                                    key={item.id}
-                                    onClick={() => {setSelectedMedia(item); setIsDropdownOpen(false);}}
-                                    className="flex items-center gap-3 px-3 py-2 hover:bg-[#9b513b] cursor-pointer"
-                                >
-                                    <MediaOption item={item} />
+                                <li key={item.id}>
+                                    <button
+                                        type="button"
+                                        onClick={() => {setSelectedMedia(item); setIsDropdownOpen(false);}}
+                                        className="w-full rounded-md p-2 transition-colors hover:bg-line"
+                                    >
+                                        <MediaOption item={item} />
+                                    </button>
                                 </li>
                             ))}
                         </ul>
@@ -194,35 +187,22 @@ export default function AddMediaModal({
                 </div>
 
                 {selectedMedia && (
-                    <MediaOption item={selectedMedia} />
+                    <div className="flex items-center justify-between gap-3 rounded-lg border border-accent bg-accent-soft p-2 pr-3">
+                        <MediaOption item={selectedMedia} />
+                        <CheckIcon className="size-5 text-accent-text" />
+                    </div>
                 )}
 
                 {!hideStatus && (
-                    <div className="flex flex-row gap-4 mb-2">
-                        <div className="flex flex-row gap-2">
-                            <input
-                                id="status-watched" 
-                                type="radio" 
-                                name="status" 
-                                value="watched"
-                                checked={status === "watched"}
-                                onChange={(e) => setStatus(e.target.value)}
-                                className="accent-[#962c2c]"
-                            />
-                            <label htmlFor="status-watched">Watched</label>
-                        </div>
-                        <div className="flex flex-row gap-2">
-                            <input 
-                                id="status-watchlist"
-                                type="radio" 
-                                name="status" 
-                                value="watchlist"
-                                checked={status === "watchlist"}
-                                onChange={(e) => setStatus(e.target.value)}
-                                className="accent-[#962c2c]"
-                            />
-                            <label htmlFor="status-watchlist">Watchlist</label>
-                        </div>
+                    <div className="segmented" role="group" aria-label="Status">
+                        <button type="button" aria-pressed={status === 'watched'} onClick={() => setStatus('watched')}>
+                            <CheckIcon className="size-4" />
+                            Watched
+                        </button>
+                        <button type="button" aria-pressed={status === 'watchlist'} onClick={() => setStatus('watchlist')}>
+                            <BookmarkIcon className="size-4" />
+                            Watchlist
+                        </button>
                     </div>
                 )}
 
@@ -232,27 +212,32 @@ export default function AddMediaModal({
                             value={userOpinion}
                             onChange={(e) => setUserOpinion(e.target.value)}
                             rows={3} 
-                            placeholder="Your thoughts.." 
-                            className="p-2 border border-[#333] rounded-lg outline-none focus:ring-1 focus:ring-[#962c2c]"
+                            aria-label="Your opinion"
+                            placeholder="Your thoughts..." 
+                            className="field"
                         />
 
-                        <StarRating rating={userRating} onRate={setUserRating} />
+                        <div>
+                            <span className="label">Your rating</span>
+                            <StarRating rating={userRating} onRate={setUserRating} />
+                        </div>
                     </>
-                )}                
+                )}
 
-                <div className="flex flex-row gap-5 ml-auto text-[15px]">
-                    <button onClick={onClose} className="font-semibold">
+                <div className="mt-2 flex justify-end gap-3">
+                    <button onClick={onClose} className="btn btn-secondary">
                         Cancel
                     </button>
                     <button 
                         onClick={() => handleAddEntry(selectedMedia, status, userOpinion, userRating)} 
                         disabled={!selectedMedia}
-                        className="w-fit px-3 py-2 font-semibold bg-[#962c2c] rounded-lg hover:bg-[#7a2424]"
+                        className="btn btn-primary"
                     >
-                        Add {allowBothTypes ? 'Media' : type === 'movie' ? 'Movie' : 'Series'}
+                        <PlusIcon className="size-4" />
+                        Add {typeLabel}
                     </button>
                 </div>
             </div>
-        </div>
+        </Modal>
     );
 }

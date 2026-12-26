@@ -16,7 +16,14 @@ export default function RootLayout({
     <html lang="en">
       <body>
           {children}
-          <Toaster position="bottom-right" />
+          <Toaster
+            position="bottom-right"
+            toastOptions={{
+              style: { background: '#211c1c', color: '#f1ecea', border: '1px solid #342c2c' },
+              success: { iconTheme: { primary: '#b3262b', secondary: '#fff' } },
+              error: { iconTheme: { primary: '#f26a6a', secondary: '#211c1c' } },
+            }}
+          />
       </body>
     </html>
   );

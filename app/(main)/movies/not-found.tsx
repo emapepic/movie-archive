@@ -1,10 +1,5 @@
-import Link from 'next/link'
+import PageMessage from '@/components/PageMessage'
 
 export default function NotFound() {
-    return (
-        <>
-            <h2>Movie not found</h2>
-            <Link href='/movies'>Back to movies page</Link>
-        </>
-    )
+    return <PageMessage title="Movie not found" href="/movies" linkLabel="Back to movies page" />
 }

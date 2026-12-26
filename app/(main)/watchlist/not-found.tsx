@@ -1,10 +1,5 @@
-import Link from 'next/link'
+import PageMessage from '@/components/PageMessage'
 
 export default function NotFound() {
-    return (
-        <>
-            <h2>Media not found</h2>
-            <Link href='/watchlist'>Back to watchlist page</Link>
-        </>
-    )
+    return <PageMessage title="Media not found" href="/watchlist" linkLabel="Back to watchlist page" />
 }

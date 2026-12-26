@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { getCurrentUser, updateUserCredentials } from "@/lib/actions";
+import Loader from "@/components/Loader";
+import { EditIcon } from "@/components/Icons";
 
 export default function Profile() {
     const [isEditing, setIsEditing] = useState(false);
@@ -49,43 +51,43 @@ export default function Profile() {
         }
     }
 
-    if (loading) return <p>Loading...</p>;
+    if (loading) return <Loader />;
 
     return (
-        <div className="flex flex-col items-center justify-center gap-5 w-full h-[80vh]">
-            <div className="w-1/2">
-                <h1 className="text-4xl!">Edit Profile</h1>
-            </div>
-            
-            <div className="flex flex-col items-center justify-center gap-5 w-[85%] md:w-1/2 p-8 bg-[#1c1c1c] rounded-xl border border-[#333]">
-                <div className="flex flex-col justify-start gap-2 w-full">
-                    <label htmlFor="email">Email</label>
+        <div className="mx-auto max-w-lg">
+            <h1 className="page-title mb-6">Edit profile</h1>
+
+            <div className="panel flex flex-col gap-5 p-5 sm:p-8">
+                <div>
+                    <label htmlFor="email" className="label">Email</label>
                     <input 
                         type="email" 
                         name="email" 
                         id="email" 
                         value={email}
                         disabled
-                        className="p-2 border border-[#333] rounded-sm" />
+                        className="field" />
                 </div>
-                <div className="flex flex-col justify-start gap-2 w-full">
-                    <label htmlFor="password">Password</label>
+                <div>
+                    <label htmlFor="password" className="label">Password</label>
                     <input 
                         type="password" 
                         name="password" 
                         id="password"
+                        autoComplete="new-password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        placeholder="••••••••" 
+                        placeholder={isEditing ? 'New password' : '••••••••'}
                         disabled={isDisabled} 
-                        className="p-2 border border-[#333] rounded-sm outline-none focus:ring-1 focus:ring-[#962c2c]" />
+                        className="field" />
                 </div>
-                {message && <p className="text-sm">{message}</p>}
-                <div className="flex flex-row gap-5">
-                    <button onClick={handleEdit} className={!isEditing ? 'py-1 px-3 bg-[#962c2c] rounded-lg hover:bg-[#7a2424]' : ''}>
+                {message && <p role="status" className="text-sm text-muted">{message}</p>}
+                <div className="flex justify-end gap-3">
+                    <button onClick={handleEdit} className="btn btn-secondary">
+                        {!isEditing && <EditIcon className="size-4" />}
                         {isEditing ? 'Cancel' : 'Edit profile'}
                     </button>
-                    {isEditing && <button onClick={handleSave} className="py-1 px-3 bg-[#962c2c] rounded-lg hover:bg-[#7a2424]">Save</button>}
+                    {isEditing && <button onClick={handleSave} className="btn btn-primary">Save</button>}
                 </div>
             </div>
         </div>
