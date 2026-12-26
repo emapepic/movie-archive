@@ -5,7 +5,7 @@ import { createClient } from "@/utils/supabase/client";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import toast from 'react-hot-toast';
-import { EditIcon, LogoutIcon, UserIcon } from "./Icons";
+import { LogoutIcon, UserIcon } from "./Icons";
 
 const itemClass = "flex min-h-10.5 w-full items-center gap-2.5 rounded-lg px-3 text-sm font-medium text-muted transition-colors hover:bg-raised hover:text-ink";
 
@@ -27,8 +27,8 @@ export function AccountLinks({onNavigate}: {onNavigate: () => void}) {
     return (
         <>
             <Link href='/profile' className={itemClass} onClick={onNavigate}>
-                <EditIcon className="size-4.5" />
-                Edit profile
+                <UserIcon className="size-4.5" />
+                Profile
             </Link>
             <button type="button" onClick={handleLogout} className={itemClass}>
                 <LogoutIcon className="size-4.5" />
@@ -66,7 +66,7 @@ export default function AccountMenu() {
             </button>
 
             {isOpen && (
-                <div className="panel absolute right-0 mt-2 w-48 p-1.5 shadow-2xl">
+                <div className="panel absolute right-0 mt-2 w-40 p-1.5 shadow-2xl">
                     <AccountLinks onNavigate={() => setIsOpen(false)} />
                 </div>
             )}

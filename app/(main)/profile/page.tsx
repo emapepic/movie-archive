@@ -1,95 +1,62 @@
-'use client'
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getArchivedMedia, getCurrentUser } from "@/lib/actions";
+import ChangePasswordForm from "@/components/ChangePasswordForm";
+import { BookmarkIcon, FilmIcon, StarIcon, TvIcon, UserIcon } from "@/components/Icons";
 
-import { useState, useEffect } from "react";
-import { getCurrentUser, updateUserCredentials } from "@/lib/actions";
-import Loader from "@/components/Loader";
-import { EditIcon } from "@/components/Icons";
+export default async function Profile() {
+    const user = await getCurrentUser().catch(() => null);
+    if (!user) redirect('/login');
 
-export default function Profile() {
-    const [isEditing, setIsEditing] = useState(false);
-    const [isDisabled, setIsDisabled] = useState(true);
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [loading, setLoading] = useState(true);
-    const [message, setMessage] = useState("");
+    const media = await getArchivedMedia();
+    const watched = media.filter(item => item.status === 'watched');
+    const ratings = media.filter(item => item.user_rating > 0).map(item => item.user_rating);
+    const averageRating = ratings.length > 0
+        ? (ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length).toFixed(1)
+        : '-';
 
-    useEffect(() => {
-        async function loadUserData() {
-            try {
-                const user = await getCurrentUser();
-                if (user) {
-                    setEmail(user.email ?? "");
-                }
-            } catch (error) {
-                console.error("Greška pri učitavanju korisnika: ", error)
-            } finally {
-                setLoading(false);
-            }
-        }
-        loadUserData();
-    }, [])
-
-    const handleEdit = () => {
-        setIsEditing(prev => !prev)
-        setIsDisabled(prev => !prev);
-        setMessage("");
-    };
-
-    const handleSave = async () => {
-        setMessage("");
-
-        try {
-            await updateUserCredentials(password);
-
-            setMessage("Updates saved!");
-            setIsEditing(false);
-            setIsDisabled(true);
-            setPassword("");
-        } catch (error) {
-            console.error("Error", error)
-            setMessage('Error, data has not been changed');
-        }
-    }
-
-    if (loading) return <Loader />;
+    const stats = [
+        { label: 'Movies watched', value: watched.filter(item => item.media_type === 'movie').length, Icon: FilmIcon, href: '/movies?status=watched' },
+        { label: 'Series watched', value: watched.filter(item => item.media_type === 'tv').length, Icon: TvIcon, href: '/series?status=watched' },
+        { label: 'On watchlist', value: media.filter(item => item.status === 'watchlist').length, Icon: BookmarkIcon, href: '/watchlist' },
+        { label: 'Average rating', value: averageRating, Icon: StarIcon },
+    ];
 
     return (
-        <div className="mx-auto max-w-lg">
-            <h1 className="page-title mb-6">Edit profile</h1>
-
-            <div className="panel flex flex-col gap-5 p-5 sm:p-8">
-                <div>
-                    <label htmlFor="email" className="label">Email</label>
-                    <input 
-                        type="email" 
-                        name="email" 
-                        id="email" 
-                        value={email}
-                        disabled
-                        className="field" />
+        <div className="mx-auto flex max-w-2xl flex-col gap-6">
+            <div className="flex items-center gap-4">
+                <div className="grid size-14 shrink-0 place-items-center rounded-full bg-accent text-white">
+                    <UserIcon className="size-7" />
                 </div>
-                <div>
-                    <label htmlFor="password" className="label">Password</label>
-                    <input 
-                        type="password" 
-                        name="password" 
-                        id="password"
-                        autoComplete="new-password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder={isEditing ? 'New password' : '••••••••'}
-                        disabled={isDisabled} 
-                        className="field" />
-                </div>
-                {message && <p role="status" className="text-sm text-muted">{message}</p>}
-                <div className="flex justify-end gap-3">
-                    <button onClick={handleEdit} className="btn btn-secondary">
-                        {!isEditing && <EditIcon className="size-4" />}
-                        {isEditing ? 'Cancel' : 'Edit profile'}
-                    </button>
-                    {isEditing && <button onClick={handleSave} className="btn btn-primary">Save</button>}
+                <div className="min-w-0">
+                    <h1 className="page-title">Profile</h1>
+                    <p className="truncate text-muted">{user.email}</p>
                 </div>
             </div>
+
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {stats.map(({ label, value, Icon, href }) => {
+                    const content = (
+                        <>
+                            <Icon className="size-5 text-accent-text" />
+                            <span className="mt-3 block text-2xl font-bold">{value}</span>
+                            <span className="block text-[0.8125rem] text-muted">{label}</span>
+                        </>
+                    );
+
+                    return (
+                        <li key={label}>
+                            {href ? (
+                                <Link href={href} className="panel block h-full p-4 transition-colors hover:bg-raised">{content}</Link>
+                            ) : (
+                                <div className="panel h-full p-4">{content}</div>
+                            )}
+                        </li>
+                    );
+                })}
+            </ul>
+
+            <ChangePasswordForm />
         </div>
     );
 }
