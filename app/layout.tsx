@@ -1,10 +1,16 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Toaster } from 'react-hot-toast';
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "My movie archive",
   description: "Your own archive for documenting watched movies and TV series",
+  // naziv ispod ikonice i crna traka sa satom na iPhoneu
+  appleWebApp: { title: "Movie archive", statusBarStyle: "black" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0c0a0a",
 };
 
 export default function RootLayout({
